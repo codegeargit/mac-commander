@@ -1069,6 +1069,25 @@ final class WorkspaceStore: ObservableObject {
         panels[index].pdfZoom = 0
     }
 
+    // MARK: - 기본 앱으로 열기 / Finder에서 보기
+
+    /// 파일을 macOS에 연결된 기본 앱으로 연다(.docx → Word, .xlsx → Excel 등).
+    func openWithDefaultApp(_ url: URL) {
+        NSWorkspace.shared.open(url)
+    }
+
+    /// Finder에서 보기. 폴더면 그 폴더를 Finder 창으로 열고,
+    /// 파일이면 부모 폴더를 열어 그 파일을 선택해 보여 준다.
+    func revealInFinder(_ url: URL) {
+        var isDir: ObjCBool = false
+        let exists = FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir)
+        if exists && isDir.boolValue && !NSWorkspace.shared.isFilePackage(atPath: url.path) {
+            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: url.path)
+        } else {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        }
+    }
+
     // MARK: - 터미널에서 열기
 
     /// 임베디드 터미널이 시작할 폴더. 트리 커서 기준(폴더면 자신, 파일이면 부모),
