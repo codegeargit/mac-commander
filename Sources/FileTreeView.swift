@@ -128,12 +128,13 @@ struct FileTreeView: View {
                                 // 스크롤이 붙지 않게 한다.
                                 suppressCursorScroll = true
                                 activate()
-                                // 더블클릭: 폴더면 그 폴더로 진입(새 루트). 파일이면 열기.
+                                // 더블클릭: 폴더면 그 폴더로 진입(새 루트). 파일이면 연결된 기본 앱
+                                // (.docx → Word 등)으로 연다. 첫 클릭에서 이미 뷰어에 열렸다.
                                 if NSApp.currentEvent?.clickCount == 2 {
                                     if node.isDirectory {
                                         store.enterFolder(node)
                                     } else {
-                                        store.select(node)
+                                        store.openWithDefaultApp(node.url)
                                     }
                                     return
                                 }
@@ -164,6 +165,11 @@ struct FileTreeView: View {
                                 }
                                 Button(loc.string(.newMarkdownFile)) { activate(); store.createMarkdownFile(near: node) }
                                 Button(loc.string(.newFolder)) { activate(); store.createFolder(near: node) }
+                                Divider()
+                                if !node.isDirectory {
+                                    Button(loc.string(.openWithDefaultApp)) { store.openWithDefaultApp(node.url) }
+                                }
+                                Button(loc.string(.revealInFinder)) { store.revealInFinder(node.url) }
                                 Divider()
                                 Button(loc.string(.openInTerminal)) { store.openInTerminal(near: node) }
                                 Button(loc.string(.sendToTerminal)) { activate(); store.sendPathsToTerminal(for: node, in: pane) }
@@ -213,6 +219,9 @@ struct FileTreeView: View {
                 Button(loc.string(.newMarkdownFile)) { activate(); store.createMarkdownFile(near: nil) }
                 Button(loc.string(.newFolder)) { activate(); store.createFolder(near: nil) }
                 Divider()
+                if let rootURL = store.root?.url {
+                    Button(loc.string(.revealInFinder)) { store.revealInFinder(rootURL) }
+                }
                 Button(loc.string(.openInTerminal)) { activate(); store.openInTerminal(near: nil) }
             }
         }

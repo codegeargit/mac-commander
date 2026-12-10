@@ -52,6 +52,8 @@ enum L10n {
     case openInTerminal      // 트리 컨텍스트 메뉴: 터미널에서 열기
     case copyPath            // 절대 경로 복사
     case copyRelativePath    // 워크스페이스 루트 기준 상대 경로 복사
+    case openWithDefaultApp  // 연결된 앱(기본 앱)으로 열기
+    case revealInFinder      // Finder에서 보기
     case enterFolder         // 폴더 진입(새 루트로)
     case goToParent          // 메뉴용(단축키 없음)
     case goToParentTooltip   // 헤더 버튼 툴팁(단축키 포함)
@@ -377,6 +379,8 @@ enum L10n {
         case .openInTerminal:   ko = "터미널에서 열기"; en = "Open in Terminal"
         case .copyPath:         ko = "경로 복사"; en = "Copy Path"
         case .copyRelativePath: ko = "상대 경로 복사"; en = "Copy Relative Path"
+        case .openWithDefaultApp: ko = "기본 앱으로 열기"; en = "Open with Default App"
+        case .revealInFinder:   ko = "Finder에서 보기"; en = "Reveal in Finder"
         case .enterFolder:      ko = "이 폴더로 진입"; en = "Enter This Folder"
         case .goToParent:       ko = "상위 폴더로"; en = "Go to Parent Folder"
         case .goToParentTooltip: ko = "상위 폴더로 (⌘↑)"; en = "Go to Parent Folder (⌘↑)"
