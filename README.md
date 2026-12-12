@@ -1,12 +1,12 @@
 # Mac Commander
 
-**AI 코딩 시대의 문서 작업대** — 프로젝트 폴더의 마크다운을 터미널 옆에서 바로 읽는 macOS 앱입니다.
+**Claude Code 옆에 두는 문서 뷰어 + 터미널** — 마크다운·HTML·PDF·오피스 문서까지, AI가 만든 결과물을 터미널 옆에서 바로 읽는 macOS 앱입니다.
 
 Claude Code 같은 AI 도구가 쏟아 내는 계획서·명세·회의록을, 폴더 트리와 렌더링된 뷰어와 내장 터미널을 한 창에 두고 읽습니다. AI가 고친 파일은 트리에 표시되고, 열어 둔 문서에서는 바뀐 문단이 칠해지며, 읽던 문단은 단축키 한 번으로 터미널의 AI에게 다시 넘어갑니다. SwiftUI로 작성한 네이티브 앱입니다.
 
 ![AI가 문서를 고치면 트리에 점이 찍히고, 바뀐 문단이 칠해지고, 고른 문단을 버튼으로 터미널에 넘기는 시연](site/media/ai-workflow.gif)
 
-*A document workbench for the AI coding era: read the Markdown in your project folder right next to the terminal. Files the AI just touched are marked in the tree, changed paragraphs are highlighted in the viewer, and any passage goes back to Claude Code with one shortcut. Open source under GPLv3.*
+*A document viewer and terminal to keep beside Claude Code: read whatever the AI produces (Markdown, HTML, PDF, Office files) right next to the terminal. Files the AI just touched are marked in the tree, changed paragraphs are highlighted in the viewer, and any passage goes back to Claude Code with one shortcut. Open source under GPLv3.*
 
 **➡️ [최신 버전 다운로드](https://github.com/codegeargit/mac-commander-releases/releases/latest)** · `brew install --cask codegeargit/tap/mac-commander` · [소개 페이지](https://maccommander.com/)
 
