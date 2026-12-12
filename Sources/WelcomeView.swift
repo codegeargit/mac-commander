@@ -20,6 +20,10 @@ struct WelcomeView: View {
                     .font(.system(size: 40))
                     .foregroundStyle(Palette.accent)
 
+                Text(loc.string(.appTagline))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Palette.accent)
+
                 Text(loc.string(.welcomeTitle))
                     .font(.system(size: 19, weight: .semibold))
                     .foregroundStyle(Palette.textHeading)

@@ -249,6 +249,7 @@ enum L10n {
     case supporterKeyGet     // 후원자 키 결제(체크아웃) 링크
     case supporterKeyHint(Int)    // 후원자 키 섹션 안내 문구(후원자 테마 개수)
     case supporterThemesHint(Int) // 테마 선택 아래: 후원자 테마 안내(개수)
+    case appTagline          // 앱 부제: About 패널 첫 줄, 시작 화면
     case aboutSupporterThanks // About 패널: 후원자 감사 인사
     case aboutSupportersTitle // About 패널: 후원자 크레딧 제목
     case supportMenu         // 도움말 메뉴: 후원하기
@@ -597,6 +598,7 @@ enum L10n {
         case .supporterThemesHint(let count):
             ko = "후원자 키가 있으면 테마 \(count)종(Nord · Dracula · Gruvbox · Catppuccin 등)이 더 열립니다."
             en = "A supporter key unlocks \(count) more themes (Nord, Dracula, Gruvbox, Catppuccin and more)."
+        case .appTagline:       ko = "Claude Code 옆에 두는 문서 뷰어 + 터미널"; en = "A document viewer and terminal to keep beside Claude Code"
         case .aboutSupporterThanks: ko = "💖 후원해 주셔서 고맙습니다"; en = "💖 Thank you for supporting Mac Commander"
         case .aboutSupportersTitle: ko = "후원해 주신 분들"; en = "Supporters"
         case .supportMenu:      ko = "Mac Commander 후원하기…"; en = "Sponsor Mac Commander…"
