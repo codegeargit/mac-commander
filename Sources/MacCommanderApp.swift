@@ -278,8 +278,15 @@ struct MainCommands: Commands {
             .font: NSFont.systemFont(ofSize: 11),
             .foregroundColor: NSColor.secondaryLabelColor,
         ]
+        // 첫 줄은 앱 부제. 크레딧보다 한 단계 진하게 둔다.
         let credits = NSMutableAttributedString(
-            string: "\(loc.string(.madeBy))  ", attributes: baseAttrs)
+            string: "\(loc.string(.appTagline))\n\n",
+            attributes: baseAttrs.merging([
+                .font: NSFont.systemFont(ofSize: 12),
+                .foregroundColor: NSColor.labelColor,
+            ]) { _, new in new })
+        credits.append(NSAttributedString(
+            string: "\(loc.string(.madeBy))  ", attributes: baseAttrs))
         credits.append(NSAttributedString(
             string: "CodeGear",
             attributes: baseAttrs.merging([.link: AppLinks.github]) { _, new in new }))
