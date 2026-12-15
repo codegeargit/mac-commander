@@ -1,10 +1,26 @@
 import SwiftUI
 import PDFKit
 
-/// 확대 상태에서 마우스로 잡고 끌어(hand-drag) 이동할 수 있는 PDFView.
-/// PDFView 내부 스크롤뷰를 찾아 드래그 변위만큼 콘텐츠를 이동시킨다.
+/// 스페이스를 누른 채 끌면 화면을 잡고 이동(hand-drag)할 수 있는 PDFView.
+/// 그냥 끌면 PDFKit 기본 동작대로 텍스트를 선택한다(⌘C로 복사). Preview.app과 같은 방식.
+/// 이동할 때는 내부 스크롤뷰를 찾아 드래그 변위만큼 콘텐츠를 옮긴다.
+///
+/// 예전에는 스크롤할 여지(세로 포함)만 있으면 드래그를 늘 이동으로 가로채서,
+/// 한 화면을 넘는 문서(대부분의 문서)에서 텍스트를 선택할 수 없었다.
 final class PannablePDFView: PDFView {
     private var lastDragPoint: NSPoint?
+
+    /// 스페이스를 누르고 있는지. 키 모니터가 갱신한다.
+    private var spaceHeld = false
+
+    /// 스페이스 keyDown/keyUp 로컬 모니터. 이 뷰에 포커스가 있을 때만 스페이스를 가로챈다
+    /// (그대로 두면 PDFView가 스페이스를 "다음 화면으로 스크롤"로 처리한다).
+    private var keyMonitor: Any?
+
+    /// 창이 키 창에서 물러나면 keyUp을 못 받으므로 스페이스 상태를 풀어 준다.
+    private var resignKeyObserver: NSObjectProtocol?
+
+    private static let spaceKeyCode: UInt16 = 49
 
     /// Cmd+휠로 배율이 바뀌면 새 배율을 상위(스토어)에 알린다.
     var onZoomChange: ((CGFloat) -> Void)?
@@ -74,10 +90,72 @@ final class PannablePDFView: PDFView {
             NSEvent.removeMonitor(monitor)
             scrollMonitor = nil
         }
+        installSpaceMonitor()
     }
 
     deinit {
         if let monitor = scrollMonitor { NSEvent.removeMonitor(monitor) }
+        if let monitor = keyMonitor { NSEvent.removeMonitor(monitor) }
+        if let observer = resignKeyObserver { NotificationCenter.default.removeObserver(observer) }
+    }
+
+    // MARK: - 스페이스 + 드래그 이동
+
+    /// 창에 붙을 때 스페이스 모니터와 창 비활성 관찰을 설치하고, 떨어질 때 해제한다.
+    private func installSpaceMonitor() {
+        if let monitor = keyMonitor { NSEvent.removeMonitor(monitor); keyMonitor = nil }
+        if let observer = resignKeyObserver {
+            NotificationCenter.default.removeObserver(observer); resignKeyObserver = nil
+        }
+        setSpaceHeld(false)
+        guard let window else { return }
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
+            guard let self else { return event }
+            return self.handleSpaceKey(event)
+        }
+        resignKeyObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification, object: window, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.setSpaceHeld(false) }
+        }
+    }
+
+    /// 포커스가 이 뷰(또는 그 안쪽)에 있을 때의 스페이스만 삼키고 상태를 기록한다.
+    /// 다른 패널(터미널 등)에 포커스가 있으면 이벤트를 그대로 흘린다.
+    private func handleSpaceKey(_ event: NSEvent) -> NSEvent? {
+        guard event.keyCode == Self.spaceKeyCode else { return event }
+        if event.type == .keyUp {
+            guard spaceHeld else { return event }
+            setSpaceHeld(false)
+            return nil
+        }
+        // ⌘·⌥·⌃와 함께 누른 스페이스(입력 소스 전환 등)는 건드리지 않는다.
+        guard event.window === window,
+              event.modifierFlags.intersection([.command, .option, .control]).isEmpty,
+              hasFocus else { return event }
+        if !spaceHeld { setSpaceHeld(true) }
+        return nil   // 자동 반복 포함, PDFView의 "다음 화면" 스크롤을 막는다.
+    }
+
+    /// 창의 first responder가 이 뷰이거나 그 하위 뷰인지.
+    /// 폼 필드 편집기(NSText)에 포커스가 있으면 스페이스는 입력이어야 하므로 제외한다.
+    private var hasFocus: Bool {
+        guard let responder = window?.firstResponder as? NSView,
+              !(responder is NSText) else { return false }
+        return responder === self || responder.isDescendant(of: self)
+    }
+
+    private func setSpaceHeld(_ held: Bool) {
+        guard spaceHeld != held else { return }
+        spaceHeld = held
+        // 드래그 이동 중이면 커서는 mouseUp에서 정리한다.
+        guard lastDragPoint == nil else { return }
+        if held {
+            NSCursor.openHand.set()
+        } else {
+            window?.invalidateCursorRects(for: self)
+            NSCursor.arrow.set()
+        }
     }
 
     /// Cmd+휠이고 커서가 이 뷰 위에 있으면 확대/축소하고 이벤트를 삼킨다(nil 반환).
@@ -112,14 +190,9 @@ final class PannablePDFView: PDFView {
         return find(in: self)
     }
 
-    /// 손 도구 커서로 "끌 수 있음"을 표시.
-    override func resetCursorRects() {
-        addCursorRect(bounds, cursor: .openHand)
-    }
-
     override func mouseDown(with event: NSEvent) {
-        // 확대되어 스크롤 여지가 있을 때만 드래그 이동을 가로챈다.
-        if let clip = documentScrollView?.contentView, isScrollable(clip) {
+        // 스페이스를 누른 채이고 스크롤 여지가 있을 때만 드래그 이동을 가로챈다.
+        if spaceHeld, let clip = documentScrollView?.contentView, isScrollable(clip) {
             lastDragPoint = convert(event.locationInWindow, from: nil)
             NSCursor.closedHand.set()
         } else {
@@ -148,7 +221,13 @@ final class PannablePDFView: PDFView {
     override func mouseUp(with event: NSEvent) {
         if lastDragPoint != nil {
             lastDragPoint = nil
-            NSCursor.openHand.set()
+            if spaceHeld {
+                NSCursor.openHand.set()
+            } else {
+                // 끄는 도중 스페이스를 뗐다: 기본 커서로 돌려 놓는다.
+                window?.invalidateCursorRects(for: self)
+                NSCursor.arrow.set()
+            }
         } else {
             super.mouseUp(with: event)
         }
