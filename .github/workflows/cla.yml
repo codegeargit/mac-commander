@@ -23,8 +23,10 @@ jobs:
         (github.event.comment.body == 'recheck' ||
          github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'))
     steps:
-      # pull_request_target은 쓰기 권한 토큰으로 돈다. 태그 대신 커밋 SHA로 고정한다(v2.6.1).
-      - uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08
+      # pull_request_target은 쓰기 권한 토큰으로 돈다. 태그 대신 커밋 SHA로 고정한다.
+      # 원본(contributor-assistant/github-action)은 2026-03 보관되어 node20에 멈췄다.
+      # 우리 fork에서 런타임만 node24로 바꾼 커밋을 쓴다(dist는 원본 v2.6.1과 동일).
+      - uses: codegeargit/cla-assistant-action@8b0c1df3646e9bb7708aa453657d1ff0f45702a4
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
